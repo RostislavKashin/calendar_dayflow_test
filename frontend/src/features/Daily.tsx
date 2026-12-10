@@ -121,7 +121,7 @@ export function Daily({ day, onProfile, notify }: { day: Day; onProfile: () => v
 
   return <section className="section-block" id="daily">
     <div className="section-heading">
-      <div><h2>Пауза на сегодня</h2><p>{formatDay(day, { day: 'numeric', month: 'long' })} · время для себя</p></div>
+      <div><h2>Пауза дня</h2><p>{formatDay(day, { day: 'numeric', month: 'long' })} · время для себя</p></div>
     </div>
     {content.isError && <Problem error={content.error} retry={() => void content.refetch()} />}
     <div className="daily-grid">

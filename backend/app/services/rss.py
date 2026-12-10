@@ -141,7 +141,7 @@ async def fetch_bytes(url: str) -> tuple[bytes, str]:
                             if len(data) > MAX_BYTES:
                                 raise ValueError("RSS body exceeds size limit")
                         return bytes(data), url
-                except httpx.ConnectError:
+                except (httpx.ConnectError, httpx.ConnectTimeout):
                     if index == len(public) - 1:
                         raise
     raise ValueError("RSS redirect limit exceeded")
@@ -227,13 +227,21 @@ def parse(data: bytes, source: NewsSource, base_url: str) -> list[FeedArticle]:
 
 async def fetch_all(sources: list[NewsSource]) -> list[tuple[str, list[FeedArticle] | None]]:
     async def fetch_one(source: NewsSource) -> tuple[str, list[FeedArticle] | None]:
-        try:
-            async with asyncio.timeout(7):
-                data, final_url = await fetch_bytes(source.url)
-                return source.id, await asyncio.to_thread(parse, data, source, final_url)
-        except (ValueError, OSError, httpx.HTTPError, KeyError) as error:
-            logger.warning("RSS source %s unavailable: %s", source.id, error)
+        for attempt in range(2):
+            try:
+                async with asyncio.timeout(6):
+                    data, final_url = await fetch_bytes(source.url)
+                    return source.id, await asyncio.to_thread(parse, data, source, final_url)
+            except (OSError, httpx.TransportError) as error:
+                if attempt == 0:
+                    continue
+                logger.warning("RSS source %s unavailable: %r", source.id, error)
+            except (ValueError, httpx.HTTPStatusError, KeyError) as error:
+                logger.warning("RSS source %s rejected: %r", source.id, error)
+            except Exception:
+                logger.exception("Unexpected RSS failure for source %s", source.id)
             return source.id, None
+        return source.id, None
 
     ordered = sorted(sources, key=lambda source: (source.id == "habr-tech", source.id))
     return await asyncio.gather(*(fetch_one(source) for source in ordered))

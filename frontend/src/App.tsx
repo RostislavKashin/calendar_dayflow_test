@@ -100,8 +100,8 @@ export function App() {
           onMonth={dashboard.setMonth} onDay={dashboard.selectDay} />
         <Habits day={dashboard.day} data={dashboard.habits.data} error={dashboard.habits.error} retry={retryHabits} notify={notify} />
       </div>
-      <NewsFeed key={dashboard.day} day={dashboard.day} onInterests={openProfile} notify={notify} />
-      <Daily key={dashboard.day} day={dashboard.day} onProfile={openProfile} notify={notify} />
+      <NewsFeed key={`news:${dashboard.day}`} day={dashboard.day} onInterests={openProfile} notify={notify} />
+      <Daily key={`daily:${dashboard.day}`} day={dashboard.day} onProfile={openProfile} notify={notify} />
       <footer className="footer"><span className="brand"><img src="/mark.svg" alt="" />DayFlow<span className="brand-dot">.</span></span>
         <a className="text-button" href="#overview">К началу страницы <ArrowRight size={15} /></a></footer>
     </main>

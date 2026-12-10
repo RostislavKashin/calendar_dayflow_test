@@ -110,7 +110,7 @@ function SettingsContent({ data, onInterests, reset, pending, error }: {
   </>
 }
 
-function RecommendationSettings({ onClose, onInterests, notify }: { onClose: () => void; onInterests: () => void; notify: (message: string) => void }) {
+function RecommendationSettings({ onClose, onInterests, notify, onReset }: { onClose: () => void; onInterests: () => void; notify: (message: string) => void; onReset: () => void }) {
   const client = useQueryClient()
   const preferences = useQuery({ queryKey: keys.recommendations, queryFn: api.recommendations })
   const reset = useMutation({
@@ -118,6 +118,7 @@ function RecommendationSettings({ onClose, onInterests, notify }: { onClose: () 
     onSuccess: async (data) => {
       client.setQueryData(keys.recommendations, data)
       await client.invalidateQueries({ queryKey: ['news'] })
+      onReset()
       notify('Адаптация сброшена')
     },
   })
@@ -132,7 +133,7 @@ function RecommendationSettings({ onClose, onInterests, notify }: { onClose: () 
 export function NewsFeed({ day, onInterests, notify }: { day: Day; onInterests: () => void; notify: (message: string) => void }) {
   const [visible, setVisible] = useState(3)
   const [settings, setSettings] = useState(false)
-  const [change, setChange] = useState<{ label: string; before: number; after: number } | null>(null)
+  const [change, setChange] = useState<{ article: Article; value: Feedback; before: number; after: number } | null>(null)
   const client = useQueryClient()
   const query = useQuery({ queryKey: keys.news(day, visible), queryFn: () => api.news(day, visible), staleTime: 60_000 })
   const refresh = useMutation({
@@ -152,7 +153,7 @@ export function NewsFeed({ day, onInterests, notify }: { day: Day; onInterests: 
     },
     onSuccess: async ({ next, previous }, { article, value }) => {
       client.setQueryData(keys.recommendations, next)
-      setChange({ label: categoryOf(article.category)?.label ?? article.category, before: previous, after: next.weights[article.category] ?? 0 })
+      setChange({ article, value, before: previous, after: next.weights[article.category] ?? 0 })
       await client.invalidateQueries({ queryKey: ['news'] })
       notify(value === null ? 'Оценка отменена' : 'Подборка пересчитана')
     },
@@ -171,7 +172,12 @@ export function NewsFeed({ day, onInterests, notify }: { day: Day; onInterests: 
       {!!query.data?.failed_sources.length && <span className="news-warning" title={query.data.failed_sources.join(', ')}>
         Источники с ошибкой: {query.data.failed_sources.length}
       </span>}
-      {change && <span className="weight-change" role="status">{change.label} · {signed(change.before)} <ArrowDownRight size={13} /> {signed(change.after)}</span>}
+      {change && <span className="weight-change">
+        <span role="status">{categoryOf(change.article.category)?.label ?? change.article.category} · {signed(change.before)}</span>
+        <ArrowDownRight size={13} aria-hidden="true" /><span>{signed(change.after)}</span>
+        {change.value !== null && <button className="text-button" type="button" disabled={feedback.isPending}
+          onClick={() => feedback.mutate({ article: change.article, value: null })}>Отменить оценку</button>}
+      </span>}
     </div>
     {query.isError && <Problem error={query.error} retry={() => void query.refetch()} />}
     {refresh.isError && <Problem error={refresh.error} retry={() => refresh.mutate()} />}
@@ -190,7 +196,7 @@ export function NewsFeed({ day, onInterests, notify }: { day: Day; onInterests: 
     {query.data?.articles.length === visible && visible < 60 && <div className="news-more">
       <Button className="button-secondary" onClick={() => setVisible((previous) => Math.min(previous + 3, 60))}>Ещё новости <ArrowDown size={16} /></Button>
     </div>}
-    {settings && <RecommendationSettings onClose={() => setSettings(false)} notify={notify}
+    {settings && <RecommendationSettings onClose={() => setSettings(false)} notify={notify} onReset={() => setChange(null)}
       onInterests={() => { setSettings(false); onInterests() }} />}
   </section>
 }

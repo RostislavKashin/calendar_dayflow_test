@@ -11,20 +11,19 @@ from app.schemas import HabitInput
 
 
 def all_with_history(db: Session, user_id: UUID) -> tuple[list[Habit], dict[UUID, set[date]]]:
-    habits = list(
-        db.scalars(
-            select(Habit).where(Habit.user_id == user_id).order_by(Habit.created_at, Habit.id)
-        )
-    )
     rows = db.execute(
-        select(HabitCompletion.habit_id, HabitCompletion.date)
-        .join(Habit)
+        select(Habit, HabitCompletion.date)
+        .outerjoin(HabitCompletion)
         .where(Habit.user_id == user_id)
+        .order_by(Habit.created_at, Habit.id)
     )
+    habits: dict[UUID, Habit] = {}
     history: dict[UUID, set[date]] = defaultdict(set)
-    for habit_id, day in rows:
-        history[habit_id].add(day)
-    return habits, history
+    for habit, day in rows:
+        habits[habit.id] = habit
+        if day is not None:
+            history[habit.id].add(day)
+    return list(habits.values()), history
 
 
 def find(db: Session, user_id: UUID, habit_id: UUID, lock: bool = False) -> Habit | None:

@@ -2,6 +2,7 @@ from collections import Counter
 from datetime import UTC, date, datetime, time
 from typing import Literal, cast
 from urllib.parse import urlsplit
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
@@ -91,7 +92,7 @@ def rank(
     return output
 
 
-def feed(db: Session, user_id, day: date, timezone: str, limit: int) -> NewsView:
+def feed(db: Session, user_id: UUID, day: date, timezone: str, limit: int) -> NewsView:
     now = datetime.now(UTC)
     cutoff = min(now, datetime.combine(day, time.max, ZoneInfo(timezone)))
     feeds = news.sources(db)

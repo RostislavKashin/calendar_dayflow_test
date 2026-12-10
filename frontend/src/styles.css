@@ -150,7 +150,6 @@ legend { font-size: .85rem; font-weight: 780; margin-bottom: 10px; }
 .mini-chart button { display: grid; justify-items: center; gap: 4px; border-radius: 6px; min-width: 0; color: var(--muted); font-size: .7rem; font-weight: 760; }
 .chart-track { display: flex; align-items: end; height: 48px; width: min(100%, 29px); background: var(--soft); border-radius: 6px; overflow: hidden; }
 .chart-track i { display: block; width: 100%; background: var(--accent); opacity: .62; border-radius: 5px; }
-.mini-chart button[aria-pressed] { height: fit-content; }
 .mini-chart button[aria-pressed="true"] { color: var(--accent-strong); }
 .mini-chart button[aria-pressed="true"] .chart-track, .mini-chart button:hover .chart-track { background: var(--active); }
 .mini-chart button[aria-pressed="true"] .chart-track i { opacity: 1; }

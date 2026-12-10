@@ -4,17 +4,22 @@ export const MIN_DATE = '1900-01-01'
 export const MAX_DATE = '2200-12-31'
 export const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-export function dateKey(date: Date): Day {
+function dateKey(year: number, month: number, day: number): Day {
   const part = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${part(date.getMonth() + 1)}-${part(date.getDate())}`
+  return `${year}-${part(month)}-${part(day)}`
 }
 
-export function asDate(day: Day): Date {
-  return new Date(`${day}T12:00:00`)
+function utcKey(date: Date): Day {
+  return dateKey(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate())
+}
+
+function asDate(day: Day): Date {
+  return new Date(`${day}T00:00:00Z`)
 }
 
 export function todayKey(): Day {
-  return dateKey(new Date())
+  const local = new Date()
+  return dateKey(local.getFullYear(), local.getMonth() + 1, local.getDate())
 }
 
 export function monthKey(day: Day): Day {
@@ -23,24 +28,24 @@ export function monthKey(day: Day): Day {
 
 export function moveMonth(month: Day, offset: number): Day {
   const date = asDate(monthKey(month))
-  date.setMonth(date.getMonth() + offset)
-  return monthKey(dateKey(date))
+  date.setUTCMonth(date.getUTCMonth() + offset)
+  return monthKey(utcKey(date))
 }
 
 export function moveDay(day: Day, offset: number): Day {
   const date = asDate(day)
-  date.setDate(date.getDate() + offset)
-  return dateKey(date)
+  date.setUTCDate(date.getUTCDate() + offset)
+  return utcKey(date)
 }
 
 export function calendarDays(month: Day): Day[] {
   const start = monthKey(month)
-  const offset = (asDate(start).getDay() + 6) % 7
+  const offset = (asDate(start).getUTCDay() + 6) % 7
   return Array.from({ length: 42 }, (_, index) => moveDay(start, index - offset))
 }
 
 export function formatDay(day: Day, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat('ru-RU', options).format(asDate(day))
+  return new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'UTC' }).format(asDate(day))
 }
 
 export function formatTime(instant: string): string {
@@ -49,7 +54,7 @@ export function formatTime(instant: string): string {
 
 export function birthError(day: Day, today = todayKey()): string | null {
   if (!day) return null
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || dateKey(asDate(day)) !== day) return 'Введите существующую дату'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || utcKey(asDate(day)) !== day) return 'Введите существующую дату'
   if (day < MIN_DATE || day > today) return 'Введите дату с 1900 года по сегодняшний день'
   return null
 }

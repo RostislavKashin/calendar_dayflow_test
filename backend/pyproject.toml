@@ -3,9 +3,9 @@ name = "dayflow-api"
 version = "1.0.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "fastapi>=0.116,<0.117", "uvicorn>=0.35,<0.36",
-  "sqlalchemy>=2.0.43,<2.1", "psycopg[binary]>=3.2.9,<3.3",
-  "alembic>=1.16,<1.17", "pydantic-settings>=2.10,<2.11",
+  "fastapi>=0.166,<0.167", "uvicorn>=0.56,<0.57",
+  "sqlalchemy>=2.0.43,<2.1", "psycopg[binary]>=3.3.10,<3.4",
+  "alembic>=1.20,<1.21", "pydantic-settings>=2.16,<2.17",
   "httpx>=0.28,<0.29", "feedparser>=6.0.12,<6.1", "tzdata>=2025.2",
 ]
 

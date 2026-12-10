@@ -1,14 +1,35 @@
+import re
 from datetime import date as CalendarDate
 from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 from app.services.catalog import INTERESTS
 
-Day = Annotated[CalendarDate, Field(ge=CalendarDate(1900, 1, 1), le=CalendarDate(2200, 12, 31))]
+
+def parse_day(value: object) -> CalendarDate:
+    if type(value) is CalendarDate:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return CalendarDate.fromisoformat(value)
+    raise ValueError("Введите дату в формате ГГГГ-ММ-ДД")
+
+
+Day = Annotated[
+    CalendarDate,
+    Field(ge=CalendarDate(1900, 1, 1), le=CalendarDate(2200, 12, 31)),
+    BeforeValidator(parse_day),
+]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 Theme = Literal["light", "dark"]
 HabitColor = Literal["mint", "violet", "sky", "peach", "rose", "olive"]
