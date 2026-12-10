@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 200" role="img">
+<rect x="1" y="1" width="138" height="198" rx="15" fill="#243d44"/>
+<g fill="none" stroke="#b9e2d5" stroke-width="1">
+<rect x="6" y="6" width="128" height="188" rx="11" opacity=".8"/>
+<rect x="11" y="11" width="118" height="178" rx="8" opacity=".32"/>
+<path d="M19 39h102M19 162h102m-5-141h5v5M24 21h-5v5m97 153h5v-5m-97 5h-5v-5"/>
+<circle cx="70" cy="100" r="49" opacity=".21" stroke-dasharray="1 3"/>
+<path d="m20 96 4 4-4 4-4-4zm100 0 4 4-4 4-4-4z"/>
+</g>
+<g transform="translate(20 49)" fill="none" stroke="#b9e2d5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 26h12v53H18zm52 0h12v53H70zM13 25h23m28 0h23M13 80h23m28 0h23M42 64l-7 13h30l-7-13zm0-27a16 16 0 1 0 18 20 17 17 0 0 1-18-20Z"/><path d="M41 84h18m-9-67v12m-6-6h12"/></g>
+<g fill="#b9e2d5" text-anchor="middle" font-family="Georgia, serif">
+<text x="70" y="28" font-size="12">II</text><text x="70" y="180" font-size="10">✦</text>
+</g></svg>

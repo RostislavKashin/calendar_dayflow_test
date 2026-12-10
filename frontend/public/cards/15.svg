@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 200" role="img">
+<rect x="1" y="1" width="138" height="198" rx="15" fill="#3e2a35"/>
+<g fill="none" stroke="#f0cfab" stroke-width="1">
+<rect x="6" y="6" width="128" height="188" rx="11" opacity=".8"/>
+<rect x="11" y="11" width="118" height="178" rx="8" opacity=".32"/>
+<path d="M19 39h102M19 162h102m-5-141h5v5M24 21h-5v5m97 153h5v-5m-97 5h-5v-5"/>
+<circle cx="70" cy="100" r="49" opacity=".21" stroke-dasharray="1 3"/>
+<path d="m20 96 4 4-4 4-4-4zm100 0 4 4-4 4-4-4z"/>
+</g>
+<g transform="translate(20 49)" fill="none" stroke="#f0cfab" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m34 34-15-7 4 13 13 7m30-13 15-7-4 13-13 7M35 39l15-12 15 12-4 23-11 12-11-12zM26 76c-12-18 4-25 10-14m28 0c6-11 22-4 10 14M41 49h4m10 0h4m-13 9h8"/><path d="m28 21 4-9 6 7m24 0 6-7 4 9"/></g>
+<g fill="#f0cfab" text-anchor="middle" font-family="Georgia, serif">
+<text x="70" y="28" font-size="12">XV</text><text x="70" y="180" font-size="10">✦</text>
+</g></svg>
